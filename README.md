@@ -1,91 +1,56 @@
-# Citadel
+# Citadel — AI-Powered ER Management System
 
-Using AI to help the ER wait time crisis
+A full-stack web application that uses AI to help tackle the emergency room wait-time crisis: patient intake and check-in, AI-assisted triage, live queue management and predicted wait times, across patient, staff and administrator workflows.
 
-<h2>Dependencies</h2>
+## Highlights
+
+- **AI-assisted triage** — patient symptoms are categorized with the Google Gemini API through a Python AI layer (`backend/ai/triage_processor.py`)
+- **Privacy-first design** — patient personal information is sanitized before any data is sent to the AI service
+- **Wait-time prediction** — a scikit-learn regression model predicts ER wait times from triage severity and current queue conditions
+- **Role-based access control** — separate patient, staff and administrator workflows, enforced by auth middleware (`requireRole`)
+- **Live queue management** — real-time queue position, staff triage dashboard with AI suggestions and analytics charts, admin dashboards and PDF status reports
+
+## Tech Stack
+
+PHP, MySQL, Python, scikit-learn, Google Gemini API, HTML/CSS
+
+## Getting Started
+
+Dependencies:
+
+```bash
 pip install scikit-learn google-genai python-dotenv
+```
 
-<h2>Configurations + Keys</h2>
-config/config.php: python path, db credentials, google maps API key <br>
-backend/ai/get_wait_time.php: python path  <br>
-backend/ai/.env: AI API Key
+Configuration:
 
-<h2>Steps to Run</h2>
-1. Navigate to the ai folder in the terminal: python train_regression.py <br>
-2. We used WAMP to run our project, you can import our citadel.sql for mock data
+- `config/config.php` — Python path, database credentials, Google Maps API key
+- `backend/ai/get_wait_time.php` — Python path
+- `backend/ai/.env` — Gemini API key
 
-<h2>Don't get lost! Project map:</h2>
+Run:
+
+1. Train the wait-time model: from the `ai` folder, run `python train_regression.py`
+2. Serve the project with WAMP (or any PHP/MySQL stack) and import `citadel.sql` for mock data
+
+## Project Structure
 
 ```text
 project/
-│
-├── public/                          # All user-visible pages
-│   ├── index.php                    # Landing page. Routes users to Login or Signup.
-│   ├── login.php                    # Login form UI (POSTs to backend/auth/process_login.php)
-│   ├── signup.php                   # Signup form UI (POSTs to backend/auth/process_signup.php)
-│   │
-│   ├── admin/                       # Admin-only pages (requireRole("admin"))
-│   │   ├── home.php                 # Admin dashboard (Stats & Overview)
-│   │   ├── addHospital.php          # Form/UI for creating hospitals
-│   │   ├── approve_staff.php        # UI Table to verify doctor/nurse signups
-│   │   ├── approve_admin.php        # UI Table to verify new admins
-│   │
-│   ├── staff/                       # Staff-only pages (requireRole("staff"))
-│   │   ├── home.php                 # Triage Dashboard (Shows AI suggestions & charts)
-│   │
-│   └── patient/                     # Patient-only pages (requireRole("patient"))
-│       ├── home.php                 # Patient dashboard (Shows dynamic wait time)
-│       └── checkin.php              # Intake form (Sends data to AI Sanitization Layer)
-│
-│   ├── assets/                      # Frontend resources
-│   │   ├── style.css
-│   │   ├── anim.css
-│
-├── backend/                         # Logic, DB, controllers (not user-visible)
-│   │
-│   ├── db.php                      # mysqli connection
-│   │   ├── anim.css
-│
-├── backend/                         # Logic, DB, controllers (not user-visible)
-│   │
-│   ├── db.php                       # mysqli connection
-│   │
-│   ├── ai/                          # The "AI Application Layer" (Python Microservices)
-│   │   ├── triage_processor.py      # AI Model: Categorizes symptoms (Privacy-First)
-│   │   |── .env                     # Stores your Gemini API Key securely
-│   |   │── wait_time_predictor.py   # ML inference service that predicts patient wait times based on triage severity and current queue conditions
-|   |   │── train_regression.py      # Offline training script for the wait-time regression model
-│   |   │── severity_regression.pkl  # Pre-trained regression model mapping severity levels to expected service times
-│   │
-│   ├── auth/
-│   │   ├── process_login.php
-│   │   ├── process_signup.php
-│   │   ├── logout.php
-│   │   ├── process_login.php
-│   │   ├── process_signup.php
-│   │   ├── logout.php
-│   │
-│   ├── patient/
-│   │   ├── create_checkin.php       # Sanitizes PII -> Calls backend/ai/triage_processor.py
-│   │   ├── get_checkins.php         # History fetch & queue wait time getter
-│   │   ├── get_waitlist.php         # Fetches live queue position & AI prediction
-│   │   ├── get_hospitals.php        # Populates hospital dropdown
-│   │
-│   ├── staff/
-│   │   ├── update_waitlist.php      # Saves manual overrides to DB
-│   │   ├── get_pending.php          # Fetches patients waiting for Triage
-│   │   ├── get_approved.php         # Fetches admitted patients
-│   │   ├── get_severity_graph.php   # Returns JSON for dashboard analytics
-│   │
-│   ├── admin/
-│   │   ├── add_hospital.php
-│   │   ├── approve_staff.php
-│   │   ├── approve_admin.php
-│   │
-│   └── export/
-│       ├── export_pdf.php           # Generates hospital status reports
-│
-└── config/
-    ├── config.php
-    └── session.php                 # Auth middleware (Role-Based Access Control)
+├── public/          # User-visible pages (landing, login, signup)
+│   ├── admin/       # Admin dashboard, hospital management, approvals
+│   ├── staff/       # Triage dashboard with AI suggestions and charts
+│   └── patient/     # Patient dashboard and intake/check-in form
+├── backend/
+│   ├── ai/          # Python AI layer: triage processor, wait-time predictor, training
+│   ├── auth/        # Login/signup processing
+│   ├── patient/     # Check-in creation (PII sanitization), queue and waitlist
+│   ├── staff/       # Waitlist updates, triage queues, analytics
+│   ├── admin/       # Hospital and account administration
+│   └── export/      # PDF status report generation
+└── config/          # App configuration and session/auth middleware
 ```
+
+## Team Project
+
+Built as a team project (July–August 2026). This repository is my copy for portfolio purposes.
